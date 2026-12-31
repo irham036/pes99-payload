@@ -1,0 +1,30 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          sudo apt-get update -q && sudo apt-get install -y -q clang-18 lld-18 llvm-18
+          curl -sSfL -o sdk.zip https://github.com/ps4-payload-dev/sdk/releases/latest/download/ps4-payload-sdk.zip
+          echo "3190e88255a72161e5ce2f22a8ae8f638a2c5a9d1ff1e0209ed692d36b4d9ec5  sdk.zip" | sha256sum -c
+          unzip -q sdk.zip
+          git clone -q https://github.com/jxzvyy/garlic-worker gw
+          git -C gw checkout -q 3b6ddfbf81450aac0c06ce059aad8f6adc0c7884
+          cp gw/src/ps4/savedata.[ch] gw/src/util.h gw/src/log.h .
+          export PS4_PAYLOAD_SDK=$PWD/ps4-payload-sdk LLVM_CONFIG=llvm-config-18
+          $PS4_PAYLOAD_SDK/bin/orbis-clang -O2 -Wall -std=gnu11 -I. -o pes99.elf main.c savedata.c -lkernel -lSceSystemService -lSceUserService
+          $PS4_PAYLOAD_SDK/bin/orbis-strip pes99.elf
+          ls -l pes99.elf && sha256sum pes99.elf | tee pes99.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes99
+          path: |
+            pes99.elf
+            pes99.sha256
