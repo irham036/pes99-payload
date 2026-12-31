@@ -9,12 +9,13 @@
 #include <stdarg.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
+#include <ps4/klog.h>
 #include "savedata.h"
 #include "log.h"
 #define IMG "/data/pes99/work/sdimg_EDIT"
 static int g=-1;
 void log_init(void){g=open("/data/pes99/log.txt",O_CREAT|O_WRONLY|O_TRUNC,0666);}
-void garlic_log(const char*f,...){char b[1024];va_list a;va_start(a,f);int n=vsnprintf(b,sizeof b,f,a);va_end(a);if(n>(int)sizeof b-1)n=sizeof b-1;if(g>=0&&n>0)write(g,b,n);}
+void garlic_log(const char*f,...){char b[1024];va_list a;va_start(a,f);int n=vsnprintf(b,sizeof b,f,a);va_end(a);if(n>(int)sizeof b-1)n=sizeof b-1;if(g>=0&&n>0)write(g,b,n);if(n>0){write(1,b,n);klog_printf("[pes99] %s",b);}}
 void log_flush(void){if(g>=0)fsync(g);}
 static char buf[1<<16];
 static long cp(const char*s,const char*d,int flags){
@@ -33,7 +34,7 @@ static void walk(const char*s,const char*d){
   closedir(D);}
 int main(void){
   syscall(SYS_thr_set_name,-1,"pes99.elf");
-  mkdir("/data/pes99",0777);mkdir("/data/pes99/out",0777);log_init();
+  klog_printf("[pes99] main\n");int m1=mkdir("/data/pes99",0777),e1=errno,m2=mkdir("/data/pes99/out",0777),e2=errno;log_init();garlic_log("uid %d mkdir %d/%d %d/%d log fd %d errno %d\n",getuid(),m1,e1,m2,e2,g,errno);
   garlic_log("start\n");
   struct stat si,sm;int enc=stat("/data/pes99/in/EDIT00000000",&si)==0;
   if(stat(IMG,&sm)||stat(IMG ".bin",&sm)){garlic_log("no image\nDONE FAIL\n");return 1;}
