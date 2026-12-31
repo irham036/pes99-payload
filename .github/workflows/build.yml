@@ -18,7 +18,7 @@ jobs:
           git clone -q https://github.com/jxzvyy/garlic-worker gw
           git -C gw checkout -q 3b6ddfbf81450aac0c06ce059aad8f6adc0c7884
           cp gw/src/ps4/savedata.[ch] gw/src/util.h gw/src/log.h .
-          export PS4_PAYLOAD_SDK=$PWD/ps4-payload-sdk LLVM_CONFIG=llvm-config-18
+          export PS4_PAYLOAD_SDK=$PWD/ps4-payload-sdk LLVM_CONFIG=/usr/bin/llvm-config-18
           $PS4_PAYLOAD_SDK/bin/orbis-clang -O2 -Wall -std=gnu11 -I. -o pes99.elf main.c savedata.c -lkernel -lSceSystemService -lSceUserService
           $PS4_PAYLOAD_SDK/bin/orbis-strip pes99.elf
           ls -l pes99.elf && sha256sum pes99.elf | tee pes99.sha256
