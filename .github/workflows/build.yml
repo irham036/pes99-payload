@@ -21,6 +21,11 @@ jobs:
           export PS4_PAYLOAD_SDK=$PWD/ps4-payload-sdk LLVM_CONFIG=/usr/bin/llvm-config-18
           $PS4_PAYLOAD_SDK/bin/orbis-clang -O2 -Wall -std=gnu11 -I. -o pes99.elf main.c savedata.c -lkernel -lSceSystemService -lSceUserService
           $PS4_PAYLOAD_SDK/bin/orbis-strip pes99.elf
+          command -v xxd || sudo apt-get install -y -q xxd
+          git clone -q https://github.com/ps4-payload-dev/elfldr
+          git -C elfldr checkout -q 7c06abbf6e645ba8522a63c61dca1976c2961c32
+          make -C elfldr
+          cp elfldr/elfldr.bin . && sha256sum elfldr.bin && ls -l elfldr.bin
           ls -l pes99.elf && sha256sum pes99.elf | tee pes99.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -28,3 +33,4 @@ jobs:
           path: |
             pes99.elf
             pes99.sha256
+            elfldr.bin
