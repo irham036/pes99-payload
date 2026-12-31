@@ -19,12 +19,11 @@ jobs:
           git -C gw checkout -q 3b6ddfbf81450aac0c06ce059aad8f6adc0c7884
           cp gw/src/ps4/savedata.[ch] gw/src/util.h gw/src/log.h .
           export PS4_PAYLOAD_SDK=$PWD/ps4-payload-sdk LLVM_CONFIG=/usr/bin/llvm-config-18
+          git clone -q https://github.com/ps4-payload-dev/sdk sdksrc
+          git -C sdksrc checkout -q ec404898c2829712d9b774cbf5ee6ad5c388a949
+          make -C sdksrc DESTDIR=$PS4_PAYLOAD_SDK clean install > sdk.log 2>&1 || (tail -40 sdk.log; exit 1)
+          llvm-objdump-18 -d $PS4_PAYLOAD_SDK/target/lib/crt1.o | grep -c '0x1352'
           $PS4_PAYLOAD_SDK/bin/orbis-clang -O2 -Wall -std=gnu11 -I. -o pes99.elf main.c savedata.c -lkernel
-          command -v xxd || sudo apt-get install -y -q xxd
-          git clone -q https://github.com/ps4-payload-dev/elfldr
-          git -C elfldr checkout -q 7c06abbf6e645ba8522a63c61dca1976c2961c32
-          make -C elfldr
-          cp elfldr/elfldr.bin . && sha256sum elfldr.bin && ls -l elfldr.bin
           ls -l pes99.elf && sha256sum pes99.elf | tee pes99.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -32,6 +31,5 @@ jobs:
           path: |
             pes99.elf
             pes99.sha256
-            elfldr.bin
 
-# diagnosa awal
+# sdk terbaru dukung 13.52
